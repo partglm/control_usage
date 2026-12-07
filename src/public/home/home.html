@@ -28,7 +28,6 @@
         devices()
 
         function loadevices(data) {
-            console.log(data)
             const ligne = document.createElement('div')
 
             const name = document.createElement('a')
@@ -37,7 +36,7 @@
             const time_last_refresh = document.createElement('h2')
 
             name.textContent = data.name
-            name.href = `/${data.uuid}`
+            name.href = `/uuid/${data.uuid}`
             
             uuid.textContent = data.uuid
             status.textContent = data.status ? 'online' : 'offline'

@@ -36,8 +36,8 @@ export default class indexSvc {
         indexSvc.Usage = new Usage(this.app)
         indexSvc.Home = new Home(this.app)
 
-        const testArg = process.argv[3]
-        if (testArg=='--test') {
+        const testArg = process.argv
+        if (testArg.includes('--test')) {
             new Test(0)
             new Test(1)
         }

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title></title>
+</head>
+<body>
+    <div id="data"></div>
+    <script>
+        const dataDiv = document.getElementById('data')
+
+        async function load() {
+            const res = await fetch(window.location.href + '/data', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+            })
+            const data = await res.json()
+
+            document.title = data.name
+            
+            const name = document.createElement("h1")
+            const uuid = document.createElement('h3')
+            const status = document.createElement('h2')
+
+            name.textContent = data.name
+            uuid.textContent = data.uuid
+            status.textContent = data.status ? 'online' : 'offline'
+
+            dataDiv.appendChild(name)
+            dataDiv.appendChild(uuid)
+            dataDiv.appendChild(status)
+        }
+        load()
+    </script>
+</body>
+</html>
