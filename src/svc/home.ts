@@ -29,17 +29,18 @@ export default class Home implements Service {
         this.api.get('/style.css', (req,res) => {
             res.sendFile(config.dirname + "/src/public/home" + "/home.css")
         })
+        
+        this.api.get('/uuid/device.css', (req,res) => {
+            res.sendFile(config.dirname + "/src/public/home" + "/device.css")
+        })
         this.api.post('/uuid/:uuid/data', (req,res) => {
 
             const devices = Devices.devices.find(device => device.uuid == req.params.uuid)
 
-            res.json({status: devices?.status, name: devices?.name, }) //,graph: json pour info (a recup dans devices)
+            res.json({status: devices?.status, name: devices?.name, uuid: devices?.uuid}) //,graph: json pour info (a recup dans devices)
         })
         this.api.get('/uuid/:uuid', (req,res) => {
             res.sendFile(config.dirname + "/src/public/home" + "/device.html")
-        })
-        this.api.get('/device.css', (req,res) => {
-            res.sendFile(config.dirname + "/src/public/home" + "/device.css")
         })
 
         this.api.post('/data', async (req,res) =>{

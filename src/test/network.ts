@@ -4,6 +4,7 @@ import config from "../config.js"
 export default class Test {
     uuid!: UUID
     nbTestDevices: number
+    interval: NodeJS.Timeout | undefined 
     constructor(nb:number) {
         this.nbTestDevices = nb
 
@@ -12,9 +13,29 @@ export default class Test {
 
     init () {
         this.add()
+
+        this.interval = setInterval(() => {
+            this.generateData()
+        }, config.manager.refreshInterval-3)
     }
     
-    async health (i=0) {
+    private generateData () {
+        try {
+            //fetch(`http://127.0.0.1:${config.role.port}/data`, {
+            //    method: 'PATCH',
+            //    headers: {
+            //        'Content-Type': 'application/json'
+            //    },
+            //    body: JSON.stringify({number: Math.random() * 100}) 
+            //})
+        } catch (error) {
+            console.error(error)
+            clearInterval(this.interval);
+            this.interval = undefined;
+        }
+    }
+
+    private async health (i=0) {
         const res = await fetch(`http://127.0.0.1:${config.role.port}/health`, {
             method: 'GET',
             headers: {
@@ -29,7 +50,7 @@ export default class Test {
         }
     }
 
-    async add () {
+    private async add () {
         await this.health()
 
         const res = await fetch(`http://127.0.0.1:${config.role.port}/add`, {
