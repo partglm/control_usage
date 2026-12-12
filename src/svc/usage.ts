@@ -62,8 +62,8 @@ export default class Storage implements Service {
             Where-Object Name -eq "_Total" |
             Select-Object PercentDiskTime, DiskReadBytesPerSec, DiskWriteBytesPerSec |
             ConvertTo-Json -Compress`))
-        const net = await this.getNetworkUsage()
-        const file = fs.readFileSync(config.dirname + '/data/usage.jsonl', 'utf8').trim().split("\n");
+//        const net = await this.getNetworkUsage()
+        const file = fs.readFileSync(config.dirname + 'data/usage.jsonl', 'utf8').trim().split("\n");
 
         const usageLines = file.filter(line => line.length > 0);
         const history = usageLines.map(line => JSON.parse(line))
@@ -91,10 +91,10 @@ export default class Storage implements Service {
                 write: disk.DiskWriteBytesPerSec,
 
             },
-            network: {
-                in: net.received,
-                out: net.sent
-            },
+//            network: {
+//                in: net.received,
+//                out: net.sent
+//            },
             history: [] as any[]
         }
 

@@ -111,6 +111,13 @@ export default class Devices implements Service {
         this.app.use('/devices', this.api)
         
         setInterval(async () => {
+            const name: string = req.body.name
+            const uuid: UUID = Devices.devices.find(d => d.name === name)?.uuid ?? randomUUID();
+
+            const exists = Devices.devices.some(d => d.name === name);
+            if (exists) return
+            Devices.devices.push({uuid: uuid, name: name, status: true, time_last_refresh: Date.now()})
+
             //info handler for own devices
             const data: DataDevices = await indexSvc.refresh(this.uuid)
 
