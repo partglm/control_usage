@@ -4,6 +4,7 @@ import { randomUUID, UUID } from "crypto";
 import type { Service, ServiceConfig, DataDevices, RoleName, ListDevices } from "./types.js";
 import config from "../config.js";
 import indexSvc from "./index.js";
+import si from "systeminformation"
 
 export default class Devices implements Service {
     app: Express;
@@ -111,7 +112,7 @@ export default class Devices implements Service {
         this.app.use('/devices', this.api)
         
         setInterval(async () => {
-            const name: string = req.body.name
+            const name: string = (await si.osInfo()).hostname
             const uuid: UUID = Devices.devices.find(d => d.name === name)?.uuid ?? randomUUID();
 
             const exists = Devices.devices.some(d => d.name === name);

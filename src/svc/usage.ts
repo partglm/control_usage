@@ -55,23 +55,31 @@ export default class Storage implements Service {
 
     private async refresh(): Promise<DataService> {
         //Data see todo.md
-        const ram = await si.mem()
-        const gpu = (await si.graphics()).controllers[0]
-        const disk = (await this.powershell(`
-            Get-CimInstance Win32_PerfFormattedData_PerfDisk_PhysicalDisk |
-            Where-Object Name -eq "_Total" |
-            Select-Object PercentDiskTime, DiskReadBytesPerSec, DiskWriteBytesPerSec |
-            ConvertTo-Json -Compress`))
-//        const net = await this.getNetworkUsage()
-        const file = fs.readFileSync(config.dirname + 'data/usage.jsonl', 'utf8').trim().split("\n");
+        const [ram, graphics, disk, currentLoad, cpuSpeed] = await Promise.all([
+            si.mem(),
+            si.graphics(),
+            this.powershell(`
+                Get-CimInstance Win32_PerfFormattedData_PerfDisk_PhysicalDisk |
+                Where-Object Name -eq "_Total" |
+                Select-Object PercentDiskTime, DiskReadBytesPerSec, DiskWriteBytesPerSec |
+                ConvertTo-Json -Compress
+            `),
+            si.currentLoad(),
+            si.cpuCurrentSpeed()
+        ]);
+        const gpu = graphics.controllers[0] ?? {};
+        const diskUsage = disk ?? {};
 
-        const usageLines = file.filter(line => line.length > 0);
-        const history = usageLines.map(line => JSON.parse(line))
+        const file = fs.readFileSync(config.dirname + 'data/usage.jsonl', 'utf8').trim();
+        const previousData = file
+            .split("\n")
+            .filter(line => line.length > 0)
+            .map(line => JSON.parse(line));
 
-        const information = {
+        const currentInformation = {
             cpu: {
-                usage: (await si.currentLoad()).cpus[0].load, 
-                freq: (await si.cpuCurrentSpeed()).avg
+                usage: currentLoad.cpus[0].load,
+                freq: cpuSpeed.avg
             },
             ram: {
                 used: ram.used,
@@ -86,28 +94,39 @@ export default class Storage implements Service {
                 vram_total: gpu.memoryTotal
             },
             disk: {
-                usage: disk.PercentDiskTime,
-                read: disk.DiskReadBytesPerSec,
-                write: disk.DiskWriteBytesPerSec,
-
-            },
-//            network: {
-//                in: net.received,
-//                out: net.sent
-//            },
-            history: [] as any[]
+                usage: diskUsage.PercentDiskTime,
+                read: diskUsage.DiskReadBytesPerSec,
+                write: diskUsage.DiskWriteBytesPerSec
+            }
         }
 
+        const information = {
+            cpu: [
+                ...previousData.map(entry => entry.information.cpu),
+                currentInformation.cpu
+            ],
+            ram: [
+                ...previousData.map(entry => entry.information.ram),
+                currentInformation.ram
+            ],
+            gpu: [
+                ...previousData.map(entry => entry.information.gpu),
+                currentInformation.gpu
+            ],
+            disk: [
+                ...previousData.map(entry => entry.information.disk),
+                currentInformation.disk
+            ]
+        };
+
         const data = {
-            information,
+            information: currentInformation,
             time_last_refresh: Date.now()
         };
 
         fs.appendFileSync(config.dirname + '/data/usage.jsonl', JSON.stringify(data) + '\n')
 
-        information.history = history ?? []
-
-        return {information: data.information,
+        return {information,
                 time_last_refresh: data.time_last_refresh,
                 service: 'Usage'};
     }
