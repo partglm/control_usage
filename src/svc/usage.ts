@@ -101,22 +101,27 @@ export default class Storage implements Service {
         }
 
         const information = {
-            cpu: [
-                ...previousData.map(entry => entry.information.cpu),
-                currentInformation.cpu
-            ],
-            ram: [
-                ...previousData.map(entry => entry.information.ram),
-                currentInformation.ram
-            ],
-            gpu: [
-                ...previousData.map(entry => entry.information.gpu),
-                currentInformation.gpu
-            ],
-            disk: [
-                ...previousData.map(entry => entry.information.disk),
-                currentInformation.disk
-            ]
+            cpu: {
+                usage: [...previousData.map(entry => entry.information.cpu.usage), currentInformation.cpu.usage],
+                freq: [...previousData.map(entry => entry.information.cpu.freq), currentInformation.cpu.freq]
+            },
+            ram: {
+                used: [...previousData.map(entry => entry.information.ram.used), currentInformation.ram.used],
+                dispo: [...previousData.map(entry => entry.information.ram.dispo), currentInformation.ram.dispo],
+                total: [...previousData.map(entry => entry.information.ram.total), currentInformation.ram.total],
+                usage: [...previousData.map(entry => entry.information.ram.usage), currentInformation.ram.usage]
+            },
+            gpu: {
+                usage: [...previousData.map(entry => entry.information.gpu.usage), currentInformation.gpu.usage],
+                vram_used: [...previousData.map(entry => entry.information.gpu.vram_used), currentInformation.gpu.vram_used],
+                vram_dispo: [...previousData.map(entry => entry.information.gpu.vram_dispo), currentInformation.gpu.vram_dispo],
+                vram_total: [...previousData.map(entry => entry.information.gpu.vram_total), currentInformation.gpu.vram_total]
+            },
+            disk: {
+                usage: [...previousData.map(entry => entry.information.disk.usage), currentInformation.disk.usage],
+                read: [...previousData.map(entry => entry.information.disk.read), currentInformation.disk.read],
+                write: [...previousData.map(entry => entry.information.disk.write), currentInformation.disk.write]
+            }
         };
 
         const data = {

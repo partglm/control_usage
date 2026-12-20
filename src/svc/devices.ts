@@ -111,30 +111,33 @@ export default class Devices implements Service {
 
         this.app.use('/devices', this.api)
         
-        setInterval(async () => {
-            const name: string = (await si.osInfo()).hostname
-            const uuid: UUID = Devices.devices.find(d => d.name === name)?.uuid ?? randomUUID();
-
-            const exists = Devices.devices.some(d => d.name === name);
-            if (exists) return
-            Devices.devices.push({uuid: uuid, name: name, status: true, time_last_refresh: Date.now()})
-
-            //info handler for own devices
-            const data: DataDevices = await indexSvc.refresh(this.uuid)
-
-            this.dataDevices = this.dataDevices.filter(data => data.uuid !== this.uuid)
-            this.dataDevices.push(data)
-        
-            //check status devices
-            Devices.devices.forEach(device => {
-                if ((device.time_last_refresh + (this.refresh_interval * 2.5)) < Date.now()) {
-                    Devices.devices.find(d => d.uuid === device.uuid)!.status = false;
-                }
-            })
-        
-        }, Math.abs(this.refresh_interval/2))
+        this.ManagerServerWorker()
+        setInterval(this.ManagerServerWorker, Math.abs(this.refresh_interval/2))
 
         return 200
+    }
+
+    private async ManagerServerWorker () {
+        //add own devices to list
+        const name: string = (await si.osInfo()).hostname
+        const uuid: UUID = Devices.devices.find(d => d.name === name)?.uuid ?? randomUUID();
+
+        const exists = Devices.devices.some(d => d.name === name);
+        if (exists) return
+        Devices.devices.push({uuid: uuid, name: name, status: true, time_last_refresh: Date.now()})
+
+        //info handler for own devices
+        const data: DataDevices = await indexSvc.refresh(this.uuid)
+
+        this.dataDevices = this.dataDevices.filter(data => data.uuid !== this.uuid)
+        this.dataDevices.push(data)
+        
+        //check status devices
+        Devices.devices.forEach(device => {
+            if ((device.time_last_refresh + (this.refresh_interval * 2.5)) < Date.now()) {
+                Devices.devices.find(d => d.uuid === device.uuid)!.status = false;
+            }
+        }) 
     }
 
     startServer (): number {
@@ -153,18 +156,18 @@ export default class Devices implements Service {
 
         this.app.use('/devices', this.api)
     
-        this.setIntervalDataToManager()
+        this.setInterval_SendDataToManager()
 
         return 200
     }
 
     startDevices(): number {
-        this.setIntervalDataToManager()
+        this.setInterval_SendDataToManager()
 
         return 200
     }
 
-    private setIntervalDataToManager (): void {
+    private setInterval_SendDataToManager (): void {
         setInterval(async () => {
             const data: DataDevices = await indexSvc.refresh(this.uuid)
 

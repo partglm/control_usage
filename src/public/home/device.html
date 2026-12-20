@@ -43,8 +43,17 @@
         }
         load()
 
-        function drawGraph(dataLst) {
-          const labels = Array.from({ length: 10 }, (_, i) => i + 1);
+        function drawGraph(dataArg) {
+          while (dataArg.length > 20) {
+            dataArg.shift()
+          }
+          while (dataArg.length < 20) {
+            dataArg.unshift(null)
+          }
+          
+          const dataLst = dataArg
+          const labels = Array.from({ length: Math.min(dataLst.length, 20) }, (_, i) => i + 1)
+
           const data = {
             labels: labels,
             datasets: [
@@ -63,12 +72,6 @@
             type: 'line',
             data: data,
             options: {
-              responsive: true,
-              interaction: {
-                mode: 'index',
-                intersect: false,
-              },
-              stacked: false,
               plugins: {
                 title: {
                   display: true,
@@ -77,10 +80,26 @@
               },
               scales: {
                 y: {
-                  type: 'linear',
-                  display: true,
-                  position: 'left',
+                  min: 0,
+                  max: 100,
+                  ticks: {
+                    stepSize: 20,
+                    callback: (value) => `${value}%`
+                  }
                 },
+                x: {
+                  type: 'linear',
+                  min: 0,
+                  max: 20,
+                  ticks: {
+                      stepSize: 1,
+                      callback: function(value) {
+                          if (value === 0) return '60s';
+                          if (value === 20) return '0s';
+                          return '';
+                      }
+                  }
+                }
               }
             },
           });

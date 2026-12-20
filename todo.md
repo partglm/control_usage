@@ -543,7 +543,7 @@ Dashboard
 
 
 
-
+modify graph with right value of axis ()
 ajout mode gaming: éteint tout services et export de monde mc + import fichier dans c:/pierrre/impor
 raccourcis push project git
 branch: manager server
@@ -551,5 +551,3 @@ branch: manager server
 ntfy priority 5
 spec pcs : multiple (ex 2 gpu )
 fan speeds
-
-god, sousT
