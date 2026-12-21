@@ -544,6 +544,7 @@ Dashboard
 
 
 modify graph with right value of axis ()
+    barre outils (différent accès au svc) / lien a:href pour détails de l'utisation, ex: détail sur la ram //INTO devices.html/home.ts
 ajout mode gaming: éteint tout services et export de monde mc + import fichier dans c:/pierrre/impor
 raccourcis push project git
 branch: manager server

@@ -38,6 +38,7 @@ export default class Home implements Service {
 
             const devices = Devices.devices.find(device => device.uuid == req.params.uuid)
 
+            if (devices == undefined) res.status(404)
             res.json({status: devices?.status, name: devices?.name, uuid: devices?.uuid, graph: data}) //,graph: json pour info (a recup dans devices)
         })
         this.api.get('/uuid/:uuid', (req,res) => {

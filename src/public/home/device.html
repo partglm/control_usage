@@ -8,102 +8,121 @@
     <title></title>
 </head>
 <body>
-    <div id="data">
-      <canvas id="chart"></canvas>
-    </div>
-    <script>
-        const dataDiv = document.getElementById('data')
+<div id="utils"></div>
+<div id="data">
+  <a href="/usage/cpu">CPU usage in %</a>
+  <canvas id="chartcpu"></canvas>
 
-        async function load() {
-            const res = await fetch(window.location.href + '/data', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-            })
-            const data = await res.json()
+  <a href="/usage/ram">RAM usage in %</a>
+  <canvas id="chartram"></canvas>
 
-            document.title = data.name
-            
-            const name = document.createElement("h1")
-            const uuid = document.createElement('h3')
-            const status = document.createElement('h2')
+  <a href="/usage/disk">DISK usage in %</a>
+  <canvas id="chartdisk"></canvas>
 
-            name.textContent = data.name
-            uuid.textContent = data.uuid
-            status.textContent = data.status ? 'online' : 'offline'
+  <a href="/usage/gpu">GPU usage in %</a>
+  <canvas id="chartgpu"></canvas>
+</div>
+<script>
+    const dataDiv = document.getElementById('data')
 
-            dataDiv.appendChild(name)
-            dataDiv.appendChild(uuid)
-            dataDiv.appendChild(status) 
+    async function load() {
+        const res = await fetch(window.location.href + '/data', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+        })
 
-            console.log(data);
-            
-            drawGraph(data.graph[0].information.cpu.usage)
-        }
-        load()
+        if (res.status == 404) window.location.href = "/"
 
-        function drawGraph(dataArg) {
-          while (dataArg.length > 20) {
-            dataArg.shift()
+        const data = await res.json()
+
+        document.title = data.name
+        
+        const name = document.createElement("h1")
+        const uuid = document.createElement('h3')
+        const status = document.createElement('h2')
+
+        name.textContent = data.name
+        uuid.textContent = data.uuid
+        status.textContent = data.status ? 'online' : 'offline'
+
+        dataDiv.appendChild(name)
+        dataDiv.appendChild(uuid)
+        dataDiv.appendChild(status) 
+
+        console.log(data);
+        
+        drawGraph(data.graph[0].information.cpu.usage, "cpu")
+        drawGraph(data.graph[0].information.disk.usage, "disk")
+        drawGraph(data.graph[0].information.gpu.usage, "gpu")
+        drawGraph(data.graph[0].information.ram.usage, "ram")
+    }
+    load()
+
+    function drawGraph(dataArg, type) {
+      while (dataArg.length > 20) {
+        dataArg.shift()
+      }
+      while (dataArg.length < 20) {
+        dataArg.unshift(null)
+      }
+      
+      const dataLst = dataArg
+      const labels = Array.from({ length: Math.min(dataLst.length, 20) }, (_, i) => i + 1)
+
+      const data = {
+        labels: labels,
+        datasets: [
+          {
+            label: type,
+            data: dataLst,
+            borderColor: '#dc3545',
+            backgroundColor: 'rgba(220, 53, 69, 0.5)',
+            yAxisID: 'y',
           }
-          while (dataArg.length < 20) {
-            dataArg.unshift(null)
-          }
-          
-          const dataLst = dataArg
-          const labels = Array.from({ length: Math.min(dataLst.length, 20) }, (_, i) => i + 1)
+        ]
+      };
 
-          const data = {
-            labels: labels,
-            datasets: [
-              {
-                label: 'CPU usage',
-                data: dataLst,
-                borderColor: '#dc3545',
-                backgroundColor: 'rgba(220, 53, 69, 0.5)',
-                yAxisID: 'y',
-              }
-            ]
-          };
-
-          const ctx = document.getElementById('chart').getContext('2d');
-          new Chart(ctx, {
-            type: 'line',
-            data: data,
-            options: {
-              plugins: {
-                title: {
-                  display: true,
-                  text: 'CPU usage in %'
-                }
-              },
-              scales: {
-                y: {
-                  min: 0,
-                  max: 100,
-                  ticks: {
-                    stepSize: 20,
-                    callback: (value) => `${value}%`
-                  }
-                },
-                x: {
-                  type: 'linear',
-                  min: 0,
-                  max: 20,
-                  ticks: {
-                      stepSize: 1,
-                      callback: function(value) {
-                          if (value === 0) return '60s';
-                          if (value === 20) return '0s';
-                          return '';
-                      }
-                  }
-                }
+      const ctx = document.getElementById("chart"+type).getContext('2d');
+      new Chart(ctx, {
+        type: 'line',
+        data: data,
+        options: {
+          plugins: {
+            legend: {
+                display: false
+            }
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 100,
+              ticks: {
+                stepSize: 20,
+                callback: (value) => `${value}%`
               }
             },
-          });
-        }
-    </script>
+            x: {
+              type: 'linear',
+              min: 0,
+              max: 20,
+              ticks: {
+                  stepSize: 1,
+                  callback: function(value) {
+                      if (value === 0) return '60s';
+                      if (value === 20) return '0s';
+                      return '';
+                  }
+              }
+            }
+          }
+        },
+      });
+    }
+
+    const UTILS = document.getElementById("utils")
+    const service = [{name: "Administration", href: "/admin"}]
+</script>
 </body>
 </html>
