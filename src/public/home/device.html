@@ -10,16 +10,23 @@
 <body>
 <div id="utils"></div>
 <div id="data">
-  <a href="/usage/cpu">CPU usage in %</a>
+  <select id="choose" name="composant">
+    <option value="cpu">CPU</option>
+    <option value="ram">RAM</option>
+    <option value="disk">DISK</option>
+    <option value="gpu">GPU</option>
+  </select>
+  
+  <a id="cpu" href="/usage/cpu">CPU usage in %</a>
   <canvas id="chartcpu"></canvas>
 
-  <a href="/usage/ram">RAM usage in %</a>
+  <a id="ram" href="/usage/ram">RAM usage in %</a>
   <canvas id="chartram"></canvas>
 
-  <a href="/usage/disk">DISK usage in %</a>
+  <a id="disk" href="/usage/disk">DISK usage in %</a>
   <canvas id="chartdisk"></canvas>
 
-  <a href="/usage/gpu">GPU usage in %</a>
+  <a id="gpu" href="/usage/gpu">GPU usage in %</a>
   <canvas id="chartgpu"></canvas>
 </div>
 <script>
@@ -67,7 +74,7 @@
       while (dataArg.length < 20) {
         dataArg.unshift(null)
       }
-      
+
       const dataLst = dataArg
       const labels = Array.from({ length: Math.min(dataLst.length, 20) }, (_, i) => i + 1)
 
@@ -105,12 +112,12 @@
             },
             x: {
               type: 'linear',
-              min: 0,
+              min: 1,
               max: 20,
               ticks: {
                   stepSize: 1,
                   callback: function(value) {
-                      if (value === 0) return '60s';
+                      if (value === 1) return '60s';
                       if (value === 20) return '0s';
                       return '';
                   }
@@ -120,6 +127,67 @@
         },
       });
     }
+
+    const CHARTS = document.querySelectorAll('canvas')
+    const  LIEN  = document.querySelectorAll('a')
+
+    const CHOOSE = document.getElementById("choose")
+    CHOOSE.addEventListener('change', () => {
+      switch (CHOOSE.value) {
+        case "cpu":
+          CHARTS.forEach(el => {
+            if (el.id != 'chartcpu') el.style.display = 'none'
+            else el.style.display = 'block'
+          })
+          LIEN.forEach(el => {
+            if (el.id != 'cpu') el.style.display = 'none'
+            else el.style.display = 'block'
+          })
+          break;
+        
+        case "ram":
+          CHARTS.forEach(el => {
+            if (el.id != 'chartram') el.style.display = 'none'
+            else el.style.display = 'block'
+          })
+          LIEN.forEach(el => {
+            if (el.id != 'ram') el.style.display = 'none'
+            else el.style.display = 'block'
+          })
+          break;
+
+        case "disk":
+          CHARTS.forEach(el => {
+            if (el.id != 'chartdisk') el.style.display = 'none'
+            else el.style.display = 'block'
+          })
+          LIEN.forEach(el => {
+            if (el.id != 'disk') el.style.display = 'none'
+            else el.style.display = 'block'
+          })
+          break;
+
+        case "gpu":
+          CHARTS.forEach(el => {
+            if (el.id != 'chartgpu') el.style.display = 'none'
+            else el.style.display = 'block'
+          })
+          LIEN.forEach(el => {
+            if (el.id != 'gpu') el.style.display = 'none'
+            else el.style.display = 'block'
+          })
+          break;
+      }
+    })
+    
+    CHARTS.forEach(el => {
+      if (el.id != 'chartcpu') el.style.display = 'none'
+      else el.style.display = 'block'
+    })
+    LIEN.forEach(el => {
+      if (el.id != 'cpu') el.style.display = 'none'
+      else el.style.display = 'block'
+    })
 
     const UTILS = document.getElementById("utils")
     const service = [{name: "Administration", href: "/admin"}]
