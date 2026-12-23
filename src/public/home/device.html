@@ -190,7 +190,16 @@
     })
 
     const UTILS = document.getElementById("utils")
-    const service = [{name: "Administration", href: "/admin"}]
+    const services = [{name: "Performances", link: "/usage"}]
+
+    services.forEach(svc => {
+      const a = document.createElement('a')
+      a.href = svc.link
+      a.classList.add('utils')
+      a.textContent = svc.name
+      
+      UTILS.appendChild(a)
+    })
 </script>
 </body>
 </html>

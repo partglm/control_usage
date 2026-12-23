@@ -160,7 +160,7 @@ export default class Storage implements Service {
         return { received: r, sent: s };
     }
 
-    async powershell(command: string): Promise<any> {
+    private async powershell(command: string): Promise<any> {
         try {
             const { stdout } = await execFileAsync(
                 "powershell.exe",
