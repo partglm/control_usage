@@ -35,6 +35,40 @@ export interface Service extends ServiceConfig {
   app: Express
 }
 
+import { promisify } from "util";
+import { execFile } from "child_process";
+const execFileAsync = promisify(execFile);
+
+export async function powershell(command: string): Promise<any> {
+  try {
+      const { stdout } = await execFileAsync(
+          "powershell.exe",
+          [
+              "-NoProfile",
+              "-NonInteractive",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-Command",
+              command
+          ],
+          {
+              windowsHide: true,
+              maxBuffer: 50 * 1024 * 1024
+          }
+      );
+      if (!stdout.trim()) {
+          return null;
+      }
+      try {
+          return JSON.parse(stdout);
+      } catch {
+          return stdout.trim();
+      }
+  } catch {
+      return null;
+  }
+}
+
 export type listServices = {name: string, params: ServiceConfig}[]
 
 export type DataDevices = {

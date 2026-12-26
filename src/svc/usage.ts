@@ -1,13 +1,10 @@
-import { DataService, Service, ServiceConfig } from "./types.js";
+import { DataService, powershell, Service, ServiceConfig } from "./types.js";
 import config from "../config.js";
 
 import si from "systeminformation";
 import { Router, type Express } from "express";
-import { execFile } from "child_process";
-import { promisify } from "util";
 import fs from "fs";
-
-const execFileAsync = promisify(execFile);
+import { promises } from "dns";
 
 export default class Storage implements Service {
     cacheRefresh: DataService = {service: 'storage', information: {}, time_last_refresh: 0}
@@ -18,6 +15,8 @@ export default class Storage implements Service {
     enabled: boolean;
     name: string;
     refresh_interval: number;
+    powershell
+
     constructor(app: Express) {
         this.app = app;
         this.api = Router()
@@ -26,6 +25,8 @@ export default class Storage implements Service {
         this.refresh_interval = config.manager.refreshInterval;
         this.enabled = this.config.enabled;
         this.name = this.config.name;
+
+        this.powershell = powershell
 
         if (!this.enabled) return;
 
@@ -129,6 +130,14 @@ export default class Storage implements Service {
             time_last_refresh: Date.now()
         };
 
+        if (previousData.length > 40) {//supprimer data si trop 
+            while (previousData.length > 40) {
+                previousData.shift()
+            }
+            
+            fs.writeFileSync(config.dirname + 'data/usage.jsonl', JSON.stringify(previousData) + '\n')
+        }
+        
         fs.appendFileSync(config.dirname + '/data/usage.jsonl', JSON.stringify(data) + '\n')
 
         return {information,
@@ -158,37 +167,5 @@ export default class Storage implements Service {
                 - a.find((n: any) => n.Name === "Wi-Fi").SentBytes;
 
         return { received: r, sent: s };
-    }
-
-    private async powershell(command: string): Promise<any> {
-        try {
-            const { stdout } = await execFileAsync(
-                "powershell.exe",
-                [
-                    "-NoProfile",
-                    "-NonInteractive",
-                    "-ExecutionPolicy",
-                    "Bypass",
-                    "-Command",
-                    command
-                ],
-                {
-                    windowsHide: true,
-                    maxBuffer: 50 * 1024 * 1024
-                }
-            );
-
-            if (!stdout.trim()) {
-                return null;
-            }
-
-            try {
-                return JSON.parse(stdout);
-            } catch {
-                return stdout.trim();
-            }
-        } catch {
-            return null;
-        }
     }
 }
