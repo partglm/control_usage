@@ -12,7 +12,7 @@ Gestionnaire local de PC modulaire en Node.js + TypeScript.
 - `src/services/network.ts` : réseau
 - `src/services/storage.ts` : disques
 - `src/services/apps.ts` : programmes Windows installés
--`src/test/network.ts`: gère les connexions réseaux des faux ordinateurs de test
+- `src/test/network.ts`: gère les connexions réseaux des faux ordinateurs de test
 
 La page `/` sert de portail et permet d'ouvrir le panel de chaque ordinateur.
 
